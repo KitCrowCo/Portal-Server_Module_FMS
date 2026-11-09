@@ -32,7 +32,7 @@ def init_module(env: dict):
     for f in (DATA / "scans").glob("*/*.json"):   # scans that were running when the server stopped are continued from their .part
         s = json.loads(f.read_text(encoding="utf-8"))
         if s["state"] == "running": f.write_text(json.dumps({**s, "state": "stopped"}), encoding="utf-8")
-    IM = env["InterfaceManager"](nesting_level=1, db_path="fms/im_registry.db")
+    IM = env["InterfaceManager"](nesting_level=1, db_path=f"""{env["data_dir"]}/im_registry.db""")
     IM.scripts.update({f"fms_{k}": [fn] for k, fn in {"view": _h_view, "scan": _h_scan, "stop": _h_stop, "poll": _h_poll, "roots_save": _h_roots_save, "forget": _h_forget}.items()})
     env["register_service"]("fms", {"roots": roots, "scans": scans, "manifest": manifest, "compare": compare, "duplicates": duplicates})
 
